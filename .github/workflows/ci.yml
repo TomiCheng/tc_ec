@@ -104,7 +104,7 @@ jobs:
       - run: cargo clippy --locked --all-targets --all-features -- -D warnings
       - run: cargo doc --locked --no-deps
       - run: cargo doc --locked --no-deps --all-features
-      - run: cargo package --locked -p tc_ec_key
+      - run: cargo package --locked -p tc_ec_key -p tc_cfrg_curves
         env:
           # Keep unpacked package manifests outside rust-cache's build tree.
           CARGO_TARGET_DIR: ${{ runner.temp }}/package
@@ -134,8 +134,11 @@ jobs:
               exit 1
             fi
           }
-          # No dependency is platform-specific, so every target shares one set.
+          # Only tc_runtime is platform-specific: tc_cfrg_curves detects CPU features with it on x86.
           for target in aarch64-unknown-none wasm32-unknown-unknown x86_64-unknown-linux-gnu i686-unknown-linux-gnu; do
+            case "$target" in x86_64-*|i686-*) x86=' tc_runtime' ;; *) x86='' ;; esac
             check 'num-traits rand_core tc_asym_cipher tc_bigint tc_constant_time tc_ec_core tc_ec_key tc_zeroize' -p tc_ec_key --target "$target"
             check 'num-traits rand_core tc_asym_cipher tc_bigint tc_constant_time tc_ec_core tc_ec_key tc_zeroize' -p tc_ec_key --target "$target" --all-features
+            check "rand_core tc_agreement tc_asym_cipher tc_cfrg_curves tc_constant_time tc_digest tc_sha tc_signer tc_zeroize$x86" -p tc_cfrg_curves --target "$target"
+            check "rand_core tc_agreement tc_asym_cipher tc_cfrg_curves tc_constant_time tc_digest tc_sha tc_signer tc_zeroize tc_keccak$x86" -p tc_cfrg_curves --target "$target" --all-features
           done

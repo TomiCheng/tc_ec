@@ -25,7 +25,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 The crate list and workspace-wide checks live in the root
 [README.md](README.md); read it rather than restating it here. Every crate is
-`no_std`. `tc_ec_key` always uses `alloc`, for the integers of `tc_bigint`.
+`no_std`. `tc_ec_key` always uses `alloc`, for the integers of `tc_bigint`, and
+`tc_cfrg_curves` for the buffered messages and contexts of its signers.
 
 This repository holds what is tied to elliptic curves as a whole: the keys
 every elliptic-curve algorithm shares, and later the suites bound to one curve
@@ -50,7 +51,24 @@ the tests to say "constant time" or "variable time", exactly one, matched
 without case and across wrapped lines. Keep the timing contract of each item
 stated in its doc comment, and extend the file list when adding source files.
 
-`unsafe` code is forbidden at every crate root.
+`unsafe` code is forbidden at every crate root, with one exception:
+`tc_cfrg_curves` denies it at the root and allows it only on the x86 SIMD
+modules of its fields (`rfc7748/x25519_field/x86.rs`, `rfc7748/x448_field/x86.rs`),
+where each block carries a `SAFETY` comment and runs only after `tc_runtime`
+has detected the instruction set. Keep any new `unsafe` inside those modules.
+
+`tc_cfrg_curves` holds the CFRG curves after Bouncy Castle: X25519 and X448 of
+RFC 7748 and Ed25519, Ed25519ctx, Ed25519ph, Ed448 and Ed448ph of RFC 8032. The
+25519 algorithms are always built; `x448` and `ed448` are opt-in features. Keys
+are generated through `tc_asym_cipher`'s `KeyPairGenerator`, agreements implement
+`tc_agreement`'s `Agreement` and signers `tc_signer`'s `Signer`. The fields,
+ladders, Edwards points and RFC 8032 internals are crate-private. Ed signers
+expand the private key once at `init` and verify as Bouncy Castle does, with its
+partial public-key validation. Its `tests/documentation.rs` requires every
+function of the public API files, of `rfc8032` and of the X25519 and X448 ladders
+to state its timing; the field arithmetic states it per module. Do not rustfmt
+`src/rfc7748/ed25519_base_table.rs`, an `include!`d data table. The benches use
+`criterion`, a dev-dependency outside the 1.85 guarantee.
 
 Rust 1.85 is guaranteed for every build. Besides `tc_*` crates, the libraries
 depend on `num-traits` and `rand_core`, and both build on 1.85;

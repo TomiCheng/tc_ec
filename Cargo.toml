@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["tc_ec_key", "tc_cfrg_curves"]
+members = ["tc_ec_key", "tc_cfrg_curves", "tc_sm2"]
 
 [workspace.package]
 edition = "2024"

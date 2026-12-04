@@ -1,0 +1,34 @@
+[package]
+name = "tc_sm2"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "SM2 public-key cryptography of GM/T 0003 after Bouncy Castle: encryption, key exchange and signatures over tc_ec_key keys."
+readme = "README.md"
+documentation = "https://docs.rs/tc_sm2"
+keywords = ["sm2", "elliptic-curve", "signature", "cryptography", "no-std"]
+categories = ["cryptography", "no-std"]
+include = ["src/**", "tests/**", "README.md", "CHANGELOG.md", "LICENSE-MIT", "LICENSE-APACHE"]
+
+[dependencies]
+rand_core = { version = "0.10.1", default-features = false }
+tc_asym_cipher = "0.2.0"
+tc_bigint = { version = "0.1.0", features = ["alloc", "rand_core"] }
+tc_constant_time = "0.1.0"
+tc_digest = "0.1.0"
+tc_dsa = "0.1.0"
+tc_ec_core = "0.1.0"
+tc_ec_key = { version = "0.1.0", path = "../tc_ec_key" }
+tc_f2m_curve = "0.1.0"
+tc_fp_curve = "0.1.0"
+tc_fp_custom = "0.1.0"
+tc_modular = { version = "0.1.0", features = ["alloc"] }
+tc_signer = "0.1.0"
+tc_sm3 = "0.1.0"
+tc_zeroize = "0.1.0"
+
+[dev-dependencies]
+rand = "0.10.3"
+tc_sha = "0.1.1"

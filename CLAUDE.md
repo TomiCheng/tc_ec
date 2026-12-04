@@ -26,7 +26,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 The crate list and workspace-wide checks live in the root
 [README.md](README.md); read it rather than restating it here. Every crate is
 `no_std`. `tc_ec_key` always uses `alloc`, for the integers of `tc_bigint`, and
-`tc_cfrg_curves` for the buffered messages and contexts of its signers.
+`tc_cfrg_curves` for the buffered messages and contexts of its signers, and
+`tc_sm2` for its integers, hashes and user IDs.
 
 This repository holds what is tied to elliptic curves as a whole: the keys
 every elliptic-curve algorithm shares, and later the suites bound to one curve
@@ -69,6 +70,19 @@ function of the public API files, of `rfc8032` and of the X25519 and X448 ladder
 to state its timing; the field arithmetic states it per module. Do not rustfmt
 `src/rfc7748/ed25519_base_table.rs`, an `include!`d data table. The benches use
 `criterion`, a dev-dependency outside the 1.85 guarantee.
+
+`tc_sm2` holds SM2 of GM/T 0003 after Bouncy Castle: `Sm2Engine` for
+encryption, `Sm2KeyExchange` for the key exchange and `Sm2Signer` for
+signatures, over the keys of `tc_ec_key`. It runs only over constant-time
+curves, through its `Sm2Curve` trait, which supplies the SEC 1 point decoding
+that `tc_ec_core` has no trait for; `Sm2Curve` is implemented for `FpCtCurve`,
+`F2mCtCurve` and the sm2p256v1 curve of `tc_fp_custom`. The engine does not
+implement `AsymmetricBlockCipher`, since its ciphertext grows with the message,
+and the key exchange has its own API rather than `tc_agreement`'s, since it
+takes user IDs and returns confirmation tags. The signer takes k from any
+`tc_dsa` calculator and encodes with any `tc_dsa` encoding, DER by default. Its
+`tests/documentation.rs` requires every function to state its timing, as in
+`tc_ec_key`.
 
 Rust 1.85 is guaranteed for every build. Besides `tc_*` crates, the libraries
 depend on `num-traits` and `rand_core`, and both build on 1.85;

@@ -549,6 +549,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1a235ecc11d3600edf2d7466a4023ea76a587e32d2084820ad434fb53a266d55"
 
 [[package]]
+name = "tc_asn1"
+version = "0.1.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fec6d951e16be715a44d8bc23087e1daae377720d81940af431eab81c5aacdb6"
+
+[[package]]
 name = "tc_asym_cipher"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -574,6 +580,25 @@ checksum = "88f622b1b82f070cfb18b7405d05fa9ddcd4d22c2d02c3b9b8715c6e2b322001"
 dependencies = [
  "tc_constant_time",
  "tc_runtime",
+ "tc_zeroize",
+]
+
+[[package]]
+name = "tc_block_cipher"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b5c9a05f0da6a7be4ec50bc95a48c4b6e7abc6fbcae2f43c5009c96f5d32328d"
+dependencies = [
+ "tc_zeroize",
+]
+
+[[package]]
+name = "tc_block_modes"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6ab2c1d0eba6c78b5a15a79aa3fedeed068843d1654afc25d472a63bb4f29daf"
+dependencies = [
+ "tc_block_cipher",
  "tc_zeroize",
 ]
 
@@ -608,6 +633,22 @@ name = "tc_digest"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bf0a02b57924ef895bdedcc8f9d703e57caf831f578eeda6e97ed246e0fb59c6"
+
+[[package]]
+name = "tc_dsa"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1852a39e368e6f9973dabaa9d3548ba531ed2f80d88865e842717ad3156d78f4"
+dependencies = [
+ "rand_core",
+ "tc_asn1",
+ "tc_asym_cipher",
+ "tc_bigint",
+ "tc_digest",
+ "tc_macs",
+ "tc_signer",
+ "tc_zeroize",
+]
 
 [[package]]
 name = "tc_ec_core"
@@ -660,11 +701,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "tc_fp_custom"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1bf518e9e61bfc672b999e8379c0d13b144e35b0729181875016311aa0b314e9"
+dependencies = [
+ "tc_bigint",
+ "tc_constant_time",
+ "tc_ec_core",
+ "tc_zeroize",
+]
+
+[[package]]
 name = "tc_keccak"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4da36e75d0057ac4f32d3fcc071c16da00fd9a23cbdaefaa8a58b2394fb5dab6"
 dependencies = [
+ "tc_digest",
+ "tc_zeroize",
+]
+
+[[package]]
+name = "tc_macs"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c2cdad045880de68459b3cdd2654abf07f4faf336398bbe55c5d08ac906f122f"
+dependencies = [
+ "tc_block_cipher",
+ "tc_block_modes",
  "tc_digest",
  "tc_zeroize",
 ]
@@ -702,6 +767,39 @@ name = "tc_signer"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "91227f8de75d876bc1995a0ef97b52f5f9f741a9f45b633c64fe5f294c5fec79"
+
+[[package]]
+name = "tc_sm2"
+version = "0.1.0"
+dependencies = [
+ "rand",
+ "rand_core",
+ "tc_asym_cipher",
+ "tc_bigint",
+ "tc_constant_time",
+ "tc_digest",
+ "tc_dsa",
+ "tc_ec_core",
+ "tc_ec_key",
+ "tc_f2m_curve",
+ "tc_fp_curve",
+ "tc_fp_custom",
+ "tc_modular",
+ "tc_sha",
+ "tc_signer",
+ "tc_sm3",
+ "tc_zeroize",
+]
+
+[[package]]
+name = "tc_sm3"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ae65052ce36b96ec17da5daee91eec86992a57219a9eedbe40b76a8b4bc7e07d"
+dependencies = [
+ "tc_digest",
+ "tc_zeroize",
+]
 
 [[package]]
 name = "tc_zeroize"

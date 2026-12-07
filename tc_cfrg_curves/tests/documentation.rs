@@ -154,6 +154,11 @@ fn every_function_of_the_api_and_its_secret_paths_states_constant_or_variable_ti
             8,
         ),
         (
+            "signer/with_context.rs",
+            include_str!("../src/signer/with_context.rs"),
+            5,
+        ),
+        (
             "signer/ed25519_signer.rs",
             include_str!("../src/signer/ed25519_signer.rs"),
             9,

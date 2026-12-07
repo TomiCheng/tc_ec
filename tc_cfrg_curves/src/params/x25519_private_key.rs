@@ -1,6 +1,6 @@
 use crate::X25519PublicKey;
 use crate::rfc7748::x25519;
-use tc_zeroize::Zeroize;
+use tc_zeroize::{Zeroize, ZeroizeOnDrop};
 
 #[derive(Clone)]
 /// The private key of X25519, the 32 bytes k of RFC 7748, after Bouncy Castle's
@@ -31,9 +31,18 @@ impl X25519PrivateKey {
     }
 }
 
-impl Drop for X25519PrivateKey {
+impl Zeroize for X25519PrivateKey {
     /// Wipes k. Constant time.
-    fn drop(&mut self) {
+    fn zeroize(&mut self) {
         self.k.zeroize();
     }
 }
+
+impl Drop for X25519PrivateKey {
+    /// Wipes k. Constant time.
+    fn drop(&mut self) {
+        self.zeroize();
+    }
+}
+
+impl ZeroizeOnDrop for X25519PrivateKey {}

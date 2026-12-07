@@ -9,7 +9,7 @@ use tc_signer::{Signer, SignerInit};
 /// Bouncy Castle's `Ed25519phSigner`: Ed25519ph of RFC 8032, signing SHA-512 of the message. The
 /// message streams into the prehash, so nothing is buffered. The context is given at construction.
 pub struct Ed25519PhSigner {
-    context: Vec<u8>,
+    pub(super) context: Vec<u8>,
     key: Option<Ed25519Key>,
     prehash: Sha512Digest,
 }

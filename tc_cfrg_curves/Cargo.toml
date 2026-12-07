@@ -1,6 +1,6 @@
 [package]
 name = "tc_cfrg_curves"
-version = "0.1.0"
+version = "0.1.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -10,7 +10,7 @@ readme = "README.md"
 documentation = "https://docs.rs/tc_cfrg_curves"
 keywords = ["x25519", "ed25519", "x448", "ed448", "cryptography"]
 categories = ["cryptography", "no-std"]
-include = ["src/**", "tests/**", "README.md", "CHANGELOG.md", "LICENSE-MIT", "LICENSE-APACHE"]
+include = ["src/**", "tests/**", "benches/**", "README.md", "CHANGELOG.md", "LICENSE-MIT", "LICENSE-APACHE"]
 
 [features]
 default = []
@@ -25,7 +25,7 @@ tc_constant_time = "0.1.0"
 tc_digest = "0.1.0"
 tc_keccak = { version = "0.1.0", optional = true }
 tc_sha = "0.1.0"
-tc_signer = "0.1.0"
+tc_signer = { version = "0.1.1", features = ["alloc"] }
 tc_zeroize = "0.1.0"
 
 [target.'cfg(any(target_arch = "x86", target_arch = "x86_64"))'.dependencies]

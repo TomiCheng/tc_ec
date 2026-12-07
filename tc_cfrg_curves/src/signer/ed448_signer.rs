@@ -7,7 +7,7 @@ use tc_signer::{Signer, SignerInit};
 /// Bouncy Castle's `Ed448Signer`: Ed448 of RFC 8032. The message is buffered until the signature,
 /// as pure EdDSA hashes it twice. The context is given at construction and may be empty.
 pub struct Ed448Signer {
-    context: Vec<u8>,
+    pub(super) context: Vec<u8>,
     key: Option<Ed448Key>,
     message: Vec<u8>,
 }

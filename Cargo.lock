@@ -604,7 +604,7 @@ dependencies = [
 
 [[package]]
 name = "tc_cfrg_curves"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "criterion",
  "rand",
@@ -764,9 +764,12 @@ dependencies = [
 
 [[package]]
 name = "tc_signer"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "91227f8de75d876bc1995a0ef97b52f5f9f741a9f45b633c64fe5f294c5fec79"
+checksum = "9f112928998dded1df2a92f8f42d3166be24d481a1860a5f65840ffc281ae50d"
+dependencies = [
+ "tc_zeroize",
+]
 
 [[package]]
 name = "tc_sm2"

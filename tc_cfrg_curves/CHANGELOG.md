@@ -2,6 +2,24 @@
 
 All notable changes to `tc_cfrg_curves` are documented in this file.
 
+## 0.1.1 - Unreleased
+
+### Added
+
+- `Ed25519CtxSigner`, `Ed25519PhSigner`, `Ed448Signer` and `Ed448PhSigner`
+  also take the context at `init`, with the key, in `ParamsWithContextRef` or
+  `ParamsWithContextOwned` of `tc_signer` 0.1.1, the Rust form of Bouncy
+  Castle's `ParametersWithContext`. A factory that only sees `SignerInit` can
+  then give a context. It replaces the context given to `new` and stays for
+  later `init`s with a bare key; a failed `init` keeps the previous one.
+- The four private keys implement `Zeroize` and `ZeroizeOnDrop` of
+  `tc_zeroize`, so a key wrapped with its context can be wiped as a whole.
+
+### Changed
+
+- Requires `tc_signer` 0.1.1 with its `alloc` feature.
+- The package ships the benchmark (#4).
+
 ## 0.1.0 - 2026-11-30
 
 Initial release.

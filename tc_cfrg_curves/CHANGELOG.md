@@ -2,7 +2,7 @@
 
 All notable changes to `tc_cfrg_curves` are documented in this file.
 
-## 0.1.1 - Unreleased
+## 0.1.1 - 2026-12-07
 
 ### Added
 

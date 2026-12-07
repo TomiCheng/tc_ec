@@ -10,7 +10,7 @@ use tc_signer::{Signer, SignerInit};
 /// message. The message streams into the prehash, so nothing is buffered. The context is given at
 /// construction and may be empty.
 pub struct Ed448PhSigner {
-    context: Vec<u8>,
+    pub(super) context: Vec<u8>,
     key: Option<Ed448Key>,
     prehash: ShakeDigest,
 }

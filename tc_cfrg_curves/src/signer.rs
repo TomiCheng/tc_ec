@@ -8,6 +8,7 @@ mod ed448_key;
 mod ed448_ph_signer;
 #[cfg(feature = "ed448")]
 mod ed448_signer;
+mod with_context;
 
 #[cfg(feature = "ed448")]
 pub use ed448_ph_signer::Ed448PhSigner;

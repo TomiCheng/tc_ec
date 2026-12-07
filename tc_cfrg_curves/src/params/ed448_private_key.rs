@@ -1,6 +1,6 @@
 use crate::Ed448PublicKey;
 use crate::rfc8032::ed448::ExpandedKey;
-use tc_zeroize::Zeroize;
+use tc_zeroize::{Zeroize, ZeroizeOnDrop};
 
 #[derive(Clone)]
 /// The private key of Ed448, the 57 bytes k of RFC 8032, after Bouncy Castle's
@@ -31,9 +31,18 @@ impl Ed448PrivateKey {
     }
 }
 
-impl Drop for Ed448PrivateKey {
+impl Zeroize for Ed448PrivateKey {
     /// Wipes k. Constant time.
-    fn drop(&mut self) {
+    fn zeroize(&mut self) {
         self.k.zeroize();
     }
 }
+
+impl Drop for Ed448PrivateKey {
+    /// Wipes k. Constant time.
+    fn drop(&mut self) {
+        self.zeroize();
+    }
+}
+
+impl ZeroizeOnDrop for Ed448PrivateKey {}

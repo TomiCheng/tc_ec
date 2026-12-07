@@ -5,7 +5,7 @@ use tc_cfrg_curves::{
     CfrgError, Ed448KeyPairGenerator, Ed448PhSigner, Ed448PrivateKey, Ed448PublicKey, Ed448Signer,
     KeyGenerationParams,
 };
-use tc_signer::{Signer, SignerInit};
+use tc_signer::{ParamsWithContextOwned, ParamsWithContextRef, Signer, SignerInit};
 
 include!("data/ed448/vectors.rs");
 include!("data/ed448/public_keys.rs");
@@ -73,6 +73,53 @@ fn check<S, F>(
 }
 
 // RFC 8032 §7.4 and §7.5: Ed448 and Ed448ph, as BC's Ed448Test runs them.
+// Signs with the context of a ParamsWithContextRef and verifies with a ParamsWithContextOwned.
+fn sign_and_verify_with_context<S>(
+    make: impl Fn() -> S,
+    private_key: &Ed448PrivateKey,
+    public_key: &Ed448PublicKey,
+    context: &[u8],
+    message: &[u8],
+) -> ([u8; 114], bool)
+where
+    S: Signer<Error = CfrgError>
+        + for<'a> SignerInit<ParamsWithContextRef<'a, Ed448PrivateKey>, Error = CfrgError>
+        + SignerInit<ParamsWithContextOwned<Ed448PublicKey>, Error = CfrgError>,
+{
+    let mut signer = make();
+    signer
+        .init(&ParamsWithContextRef::new(private_key, context))
+        .unwrap();
+    signer.update(message).unwrap();
+    let mut signature = [0; 114];
+    assert_eq!(signer.generate_signature(&mut signature), Ok(114));
+
+    let mut verifier = make();
+    let params = ParamsWithContextOwned::new(public_key.clone(), context.to_vec());
+    verifier.init(&params).unwrap();
+    verifier.update(message).unwrap();
+    (signature, verifier.verify_signature(&signature).unwrap())
+}
+
+// The RFC 8032 vectors again, with the context given at init rather than at construction.
+#[test]
+fn every_rfc_8032_vector_passes_with_the_context_given_at_init() {
+    for &(mode, sk, pk, message, context, signature, label) in VECTORS {
+        let (sk, pk, message, context) = (key(sk), key(pk), hex(message), hex(context));
+        let (private_key, public_key) = (Ed448PrivateKey::new(sk), Ed448PublicKey::new(pk));
+        let signature: [u8; 114] = hex(signature).try_into().unwrap();
+        let (signed, verified) = if mode == 0 {
+            let make = || Ed448Signer::new(b"replaced");
+            sign_and_verify_with_context(make, &private_key, &public_key, &context, &message)
+        } else {
+            let make = || Ed448PhSigner::new(b"replaced");
+            sign_and_verify_with_context(make, &private_key, &public_key, &context, &message)
+        };
+        assert_eq!(signed, signature, "{label}");
+        assert!(verified, "{label}");
+    }
+}
+
 #[test]
 fn every_rfc_8032_vector_signs_and_verifies() {
     for &(mode, sk, pk, message, context, signature, label) in VECTORS {

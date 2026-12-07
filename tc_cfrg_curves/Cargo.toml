@@ -25,7 +25,7 @@ tc_constant_time = "0.1.0"
 tc_digest = "0.1.0"
 tc_keccak = { version = "0.1.0", optional = true }
 tc_sha = "0.1.0"
-tc_signer = "0.1.0"
+tc_signer = { version = "0.1.1", features = ["alloc"] }
 tc_zeroize = "0.1.0"
 
 [target.'cfg(any(target_arch = "x86", target_arch = "x86_64"))'.dependencies]

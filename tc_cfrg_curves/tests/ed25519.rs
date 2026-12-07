@@ -3,7 +3,7 @@ use tc_cfrg_curves::{
     CfrgError, Ed25519CtxSigner, Ed25519KeyPairGenerator, Ed25519PhSigner, Ed25519PrivateKey,
     Ed25519PublicKey, Ed25519Signer, KeyGenerationParams,
 };
-use tc_signer::{Signer, SignerInit};
+use tc_signer::{ParamsWithContextOwned, ParamsWithContextRef, Signer, SignerInit};
 
 include!("data/ed25519/vectors.rs");
 include!("data/ed25519/taming.rs");
@@ -206,6 +206,111 @@ fn contexts_up_to_255_bytes_are_taken_at_init() {
     );
 }
 
+fn sign_with_context<S>(
+    mut signer: S,
+    private_key: &Ed25519PrivateKey,
+    context: &[u8],
+    message: &[u8],
+) -> [u8; 64]
+where
+    S: Signer<Error = CfrgError>
+        + for<'a> SignerInit<ParamsWithContextRef<'a, Ed25519PrivateKey>, Error = CfrgError>,
+{
+    signer
+        .init(&ParamsWithContextRef::new(private_key, context))
+        .unwrap();
+    signer.update(message).unwrap();
+    let mut signature = [0; 64];
+    assert_eq!(signer.generate_signature(&mut signature), Ok(64));
+    signature
+}
+
+fn verify_with_context<S>(
+    mut signer: S,
+    public_key: &Ed25519PublicKey,
+    context: &[u8],
+    message: &[u8],
+    signature: &[u8],
+) -> bool
+where
+    S: Signer<Error = CfrgError>
+        + SignerInit<ParamsWithContextOwned<Ed25519PublicKey>, Error = CfrgError>,
+{
+    let params = ParamsWithContextOwned::new(public_key.clone(), context.to_vec());
+    signer.init(&params).unwrap();
+    signer.update(message).unwrap();
+    signer.verify_signature(signature).unwrap()
+}
+
+// The RFC 8032 vectors of Ed25519ctx and Ed25519ph again, with the context given at init.
+#[test]
+fn every_rfc_8032_context_vector_passes_with_the_context_given_at_init() {
+    for &(mode, sk, pk, message, context, signature, label) in VECTORS {
+        let (sk, pk, message, context) = (key(sk), key(pk), hex(message), hex(context));
+        let (private_key, public_key) = (Ed25519PrivateKey::new(sk), Ed25519PublicKey::new(pk));
+        let signature: [u8; 64] = hex(signature).try_into().unwrap();
+        let (signed, verified) = match mode {
+            0 => continue,
+            1 => (
+                sign_with_context(Ed25519CtxSigner::new(&[]), &private_key, &context, &message),
+                verify_with_context(
+                    Ed25519CtxSigner::new(b"replaced"),
+                    &public_key,
+                    &context,
+                    &message,
+                    &signature,
+                ),
+            ),
+            _ => (
+                sign_with_context(Ed25519PhSigner::new(&[]), &private_key, &context, &message),
+                verify_with_context(
+                    Ed25519PhSigner::new(b"replaced"),
+                    &public_key,
+                    &context,
+                    &message,
+                    &signature,
+                ),
+            ),
+        };
+        assert_eq!(signed, signature, "{label}");
+        assert!(verified, "{label}");
+    }
+}
+
+#[test]
+fn a_context_given_at_init_stays_and_a_failed_init_keeps_the_previous_one() {
+    let private_key = Ed25519PrivateKey::new([7; 32]);
+    let public_key = private_key.generate_public_key();
+    let expected = sign(
+        Ed25519CtxSigner::new(b"from init"),
+        &private_key,
+        b"message",
+    );
+
+    let mut signer = Ed25519CtxSigner::new(b"from new");
+    signer
+        .init(&ParamsWithContextRef::new(&private_key, b"from init"))
+        .unwrap();
+    assert_eq!(sign(signer, &private_key, b"message"), expected);
+
+    let mut signer = Ed25519CtxSigner::new(b"from init");
+    assert_eq!(
+        signer.init(&ParamsWithContextRef::new(&private_key, &[0; 256])),
+        Err(CfrgError::ContextTooLong)
+    );
+    assert_eq!(sign(signer, &private_key, b"message"), expected);
+
+    let &(_, _, refused) = PUBLIC_KEYS
+        .iter()
+        .find(|&&(full, valid, _)| !full && !valid)
+        .unwrap();
+    let mut verifier = Ed25519CtxSigner::new(b"from init");
+    let params =
+        ParamsWithContextOwned::new(Ed25519PublicKey::new(key(refused)), b"other".to_vec());
+    assert_eq!(verifier.init(&params), Err(CfrgError::InvalidPublicKey));
+    assert!(verify(verifier, &public_key, b"message", &expected));
+}
+
 #[test]
 fn a_signer_refuses_the_wrong_mode_a_missing_init_and_a_short_output() {
     let private_key = Ed25519PrivateKey::new([7; 32]);
@@ -269,4 +374,11 @@ fn generated_key_pairs_sign_and_verify() {
         b"message",
         &signature
     ));
+}
+
+#[test]
+fn a_private_key_with_a_context_can_be_wiped() {
+    fn wipeable<T: tc_zeroize::Zeroize + tc_zeroize::ZeroizeOnDrop>() {}
+    wipeable::<Ed25519PrivateKey>();
+    wipeable::<ParamsWithContextOwned<Ed25519PrivateKey>>();
 }

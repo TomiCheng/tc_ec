@@ -1,6 +1,6 @@
 use crate::X448PublicKey;
 use crate::rfc7748::x448;
-use tc_zeroize::Zeroize;
+use tc_zeroize::{Zeroize, ZeroizeOnDrop};
 
 #[derive(Clone)]
 /// The private key of X448, the 56 bytes k of RFC 7748, after Bouncy Castle's
@@ -31,9 +31,18 @@ impl X448PrivateKey {
     }
 }
 
-impl Drop for X448PrivateKey {
+impl Zeroize for X448PrivateKey {
     /// Wipes k. Constant time.
-    fn drop(&mut self) {
+    fn zeroize(&mut self) {
         self.k.zeroize();
     }
 }
+
+impl Drop for X448PrivateKey {
+    /// Wipes k. Constant time.
+    fn drop(&mut self) {
+        self.zeroize();
+    }
+}
+
+impl ZeroizeOnDrop for X448PrivateKey {}

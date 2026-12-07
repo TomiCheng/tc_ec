@@ -1,6 +1,6 @@
 use crate::Ed25519PublicKey;
 use crate::rfc8032::ed25519::ExpandedKey;
-use tc_zeroize::Zeroize;
+use tc_zeroize::{Zeroize, ZeroizeOnDrop};
 
 #[derive(Clone)]
 /// The private key of Ed25519, the 32 bytes k of RFC 8032, after Bouncy Castle's
@@ -31,9 +31,18 @@ impl Ed25519PrivateKey {
     }
 }
 
-impl Drop for Ed25519PrivateKey {
+impl Zeroize for Ed25519PrivateKey {
     /// Wipes k. Constant time.
-    fn drop(&mut self) {
+    fn zeroize(&mut self) {
         self.k.zeroize();
     }
 }
+
+impl Drop for Ed25519PrivateKey {
+    /// Wipes k. Constant time.
+    fn drop(&mut self) {
+        self.zeroize();
+    }
+}
+
+impl ZeroizeOnDrop for Ed25519PrivateKey {}
